@@ -1,6 +1,8 @@
 #!/bin/bash
 set -e
 
+export PATH="/usr/local/bundle/bin:$PATH"
+
 # Initialize Rails app if needed
 if [ ! -f "config/database.yml" ]; then
   echo "Initializing Rails application..."
@@ -17,13 +19,13 @@ until pg_isready -h db -U postgres; do
 done
 
 # Create database if not exists
-rails db:create 2>/dev/null || true
+bundle exec rails db:create 2>/dev/null || true
 
 # Run migrations
-rails db:migrate
+bundle exec rails db:migrate
 
 # Seed database if needed
-rails db:seed
+bundle exec rails db:seed
 
 # Execute the main command
 exec "$@"
