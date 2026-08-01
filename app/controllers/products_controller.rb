@@ -19,6 +19,9 @@ class ProductsController < ApplicationController
         @results = keyword_search
         @query_info[:mode] = "キーワード検索（LIKE検索）"
       end
+    else
+      @results = Product.all.to_a
+      @query_info[:mode] = "全商品表示"
     end
 
     @query_info[:count] = @results.length

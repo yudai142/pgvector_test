@@ -72,50 +72,38 @@
         <% end %>
       </div>
 
-      <% if @query.present? || @selected_category.present? %>
-        <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #28a745;">
-          <h2>📊 検索結果情報</h2>
-          <p><strong>検索モード:</strong> <%= @query_info[:mode] %></p>
-          <p><strong>検出件数:</strong> <%= @query_info[:count] %> 件</p>
-          <% if @query.present? %>
-            <p><strong>検索クエリ:</strong> "<%= @query %>"</p>
-          <% end %>
-          <% if @selected_category.present? %>
-            <p><strong>カテゴリフィルタ:</strong> <%= @selected_category %></p>
-          <% end %>
-        </div>
+      <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #28a745;">
+        <h2>📊 検索結果情報</h2>
+        <p><strong>検索モード:</strong> <%= @query_info[:mode] %></p>
+        <p><strong>検出件数:</strong> <%= @query_info[:count] %> 件</p>
+        <% if @query.present? %>
+          <p><strong>検索クエリ:</strong> "<%= @query %>"</p>
+        <% end %>
+        <% if @selected_category.present? %>
+          <p><strong>カテゴリフィルタ:</strong> <%= @selected_category %></p>
+        <% end %>
+      </div>
 
-        <div style="background: white; padding: 20px; border-radius: 8px;">
-          <h2>検索結果</h2>
-          <% if @results.any? %>
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
-              <% @results.each do |product| %>
-                <div style="border: 1px solid #ddd; padding: 15px; border-radius: 4px; background: #fafafa;">
-                  <h3 style="margin-top: 0;"><%= product.name %></h3>
-                  <p><strong>カテゴリ:</strong> <%= product.category %></p>
-                  <p><strong>説明:</strong> <%= truncate(product.description, length: 100) %></p>
-                  <p><strong>価格:</strong> ¥<%= number_with_precision(product.price, precision: 2) %></p>
-                  <p><strong>在庫:</strong> <%= product.stock %> 件</p>
-                </div>
-              <% end %>
-            </div>
-          <% else %>
-            <div style="padding: 20px; background: #fff3cd; border-radius: 4px; color: #856404;">
-              検索条件に該当する商品がありません
-            </div>
-          <% end %>
-        </div>
-      <% else %>
-        <div style="background: #e7f3ff; padding: 20px; border-radius: 8px; color: #004085;">
-          <h3>ℹ️ 使い方</h3>
-          <ul>
-            <li><strong>キーワード検索:</strong> 商品名や説明から完全一致・部分一致で検索します</li>
-            <li><strong>ベクトル検索:</strong> テキストの意味を理解して、類似した意味を持つ商品を検索します（例: "革靴" で "レザーシューズ" がヒット）</li>
-            <li><strong>ハイブリッド検索:</strong> 両方の方式を組み合わせた検索です</li>
-            <li><strong>サイドバー:</strong> カテゴリーをクリックしてフィルタリングできます</li>
-          </ul>
-        </div>
-      <% end %>
+      <div style="background: white; padding: 20px; border-radius: 8px;">
+        <h2>検索結果</h2>
+        <% if @results.any? %>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+            <% @results.each do |product| %>
+              <div style="border: 1px solid #ddd; padding: 15px; border-radius: 4px; background: #fafafa;">
+                <h3 style="margin-top: 0;"><%= product.name %></h3>
+                <p><strong>カテゴリ:</strong> <%= product.category %></p>
+                <p><strong>説明:</strong> <%= truncate(product.description, length: 100) %></p>
+                <p><strong>価格:</strong> ¥<%= number_with_precision(product.price, precision: 2) %></p>
+                <p><strong>在庫:</strong> <%= product.stock %> 件</p>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div style="padding: 20px; background: #fff3cd; border-radius: 4px; color: #856404;">
+            検索条件に該当する商品がありません
+          </div>
+        <% end %>
+      </div>
     </main>
   </div>
 </div>
