@@ -4,6 +4,8 @@ class ProductsController < ApplicationController
     @search_mode = params[:mode] || "keyword"
     @results = []
     @query_info = {}
+    @categories = Product.distinct.pluck(:category).sort
+    @selected_category = params[:category]
 
     if @query.present?
       case @search_mode
@@ -36,7 +38,9 @@ class ProductsController < ApplicationController
   end
 
   def vector_search
-    Product.vector_search(@query, 10)
+    results = Product.vector_search(@query, 10)
+    results = results.where(category: @selected_category) if @selected_category.present?
+    results
   end
 
   def hybrid_search

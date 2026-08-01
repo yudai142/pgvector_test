@@ -1,85 +1,116 @@
-<div style="font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5;">
-  <h1>🛍️ DB検索 vs ベクトルDB検索デモ</h1>
+<div style="font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; min-height: 100vh;">
+  <h1 style="margin-top: 0;">🛍️ DB検索 vs ベクトルDB検索デモ</h1>
 
-  <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-    <h2>検索設定</h2>
-
-    <%= form_with url: products_search_path, method: :get, local: true do |f| %>
-      <div style="margin-bottom: 15px;">
-        <label style="font-weight: bold;">検索クエリ:</label><br>
-        <%= f.text_field :q, value: @query, style: "width: 300px; padding: 8px;" %>
+  <div style="display: flex; gap: 20px;">
+    <!-- サイドバー -->
+    <aside style="width: 250px; flex-shrink: 0;">
+      <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+        <h3 style="margin-top: 0; border-bottom: 2px solid #007bff; padding-bottom: 10px;">📂 カテゴリー</h3>
+        <ul style="list-style: none; padding: 0; margin: 0;">
+          <li style="margin-bottom: 8px;">
+            <a href="<%= products_search_path %>" style="display: block; padding: 10px; text-decoration: none; color: #007bff; font-weight: bold; border-radius: 4px; transition: background 0.2s; background: <%= @selected_category.blank? ? '#e7f3ff' : 'transparent' %>;" onmouseover="this.style.background='#e7f3ff'" onmouseout="this.style.background='<%= @selected_category.blank? ? '#e7f3ff' : 'transparent' %>'">
+              すべてのカテゴリー
+            </a>
+          </li>
+          <% @categories.each do |category| %>
+            <li style="margin-bottom: 8px;">
+              <a href="<%= products_search_path(category: category) %>" style="display: block; padding: 10px; text-decoration: none; color: #333; border-radius: 4px; transition: background 0.2s; background: <%= @selected_category == category ? '#e7f3ff' : 'transparent' %>;" onmouseover="this.style.background='#e7f3ff'" onmouseout="this.style.background='<%= @selected_category == category ? '#e7f3ff' : 'transparent' %>'">
+                <%= category %>
+              </a>
+            </li>
+          <% end %>
+        </ul>
       </div>
 
-      <div style="margin-bottom: 15px;">
-        <label style="font-weight: bold;">検索モード:</label><br>
-        <div style="margin-top: 10px;">
-          <label>
-            <%= f.radio_button :mode, "keyword", { checked: @search_mode == "keyword" } %>
-            キーワード検索（LIKE検索）
-          </label><br>
-          <label>
-            <%= f.radio_button :mode, "vector", { checked: @search_mode == "vector" } %>
-            ベクトル検索（意味的類似度）
-          </label><br>
-          <label>
-            <%= f.radio_button :mode, "hybrid", { checked: @search_mode == "hybrid" } %>
-            ハイブリッド検索
-          </label>
+      <div style="background: white; padding: 20px; border-radius: 8px;">
+        <h3 style="margin-top: 0; border-bottom: 2px solid #28a745; padding-bottom: 10px;">ℹ️ 検索ヒント</h3>
+        <ul style="margin: 0; padding-left: 20px; font-size: 0.9em; line-height: 1.6;">
+          <li>キーワード：文字完全一致</li>
+          <li>ベクトル：意味的類似</li>
+          <li>ハイブリッド：両方の結果</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- メインコンテンツ -->
+    <main style="flex: 1; min-width: 0;">
+      <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+        <h2>検索設定</h2>
+
+        <%= form_with url: products_search_path, method: :get, local: true do |f| %>
+          <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold;">検索クエリ:</label><br>
+            <%= f.text_field :q, value: @query, style: "width: 100%; max-width: 400px; padding: 8px; box-sizing: border-box;" %>
+          </div>
+
+          <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold;">検索モード:</label><br>
+            <div style="margin-top: 10px;">
+              <label>
+                <%= f.radio_button :mode, "keyword", { checked: @search_mode == "keyword" } %>
+                キーワード検索（LIKE検索）
+              </label><br>
+              <label>
+                <%= f.radio_button :mode, "vector", { checked: @search_mode == "vector" } %>
+                ベクトル検索（意味的類似度）
+              </label><br>
+              <label>
+                <%= f.radio_button :mode, "hybrid", { checked: @search_mode == "hybrid" } %>
+                ハイブリッド検索
+              </label>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold;">価格範囲:</label><br>
+            <%= f.number_field :min_price, placeholder: "最小", style: "width: 150px; padding: 8px;" %>
+            〜
+            <%= f.number_field :max_price, placeholder: "最大", style: "width: 150px; padding: 8px;" %>
+          </div>
+
+          <%= f.submit "検索", style: "padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;" %>
+        <% end %>
+      </div>
+
+      <% if @query.present? %>
+        <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #28a745;">
+          <h2>📊 検索結果情報</h2>
+          <p><strong>検索モード:</strong> <%= @query_info[:mode] %></p>
+          <p><strong>検出件数:</strong> <%= @query_info[:count] %> 件</p>
+          <p><strong>検索クエリ:</strong> "<%= @query %>"</p>
         </div>
-      </div>
 
-      <div style="margin-bottom: 15px;">
-        <label style="font-weight: bold;">カテゴリ:</label><br>
-        <%= f.text_field :category, placeholder: "例: 衣類, 家電", style: "width: 300px; padding: 8px;" %>
-      </div>
-
-      <div style="margin-bottom: 15px;">
-        <label style="font-weight: bold;">価格範囲:</label><br>
-        <%= f.number_field :min_price, placeholder: "最小", style: "width: 150px; padding: 8px;" %>
-        〜
-        <%= f.number_field :max_price, placeholder: "最大", style: "width: 150px; padding: 8px;" %>
-      </div>
-
-      <%= f.submit "検索", style: "padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;" %>
-    <% end %>
-  </div>
-
-  <% if @query.present? %>
-    <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #28a745;">
-      <h2>📊 検索結果情報</h2>
-      <p><strong>検索モード:</strong> <%= @query_info[:mode] %></p>
-      <p><strong>検出件数:</strong> <%= @query_info[:count] %> 件</p>
-      <p><strong>検索クエリ:</strong> "<%= @query %>"</p>
-    </div>
-
-    <div style="background: white; padding: 20px; border-radius: 8px;">
-      <h2>検索結果</h2>
-      <% if @results.any? %>
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
-          <% @results.each do |product| %>
-            <div style="border: 1px solid #ddd; padding: 15px; border-radius: 4px; background: #fafafa;">
-              <h3 style="margin-top: 0;"><%= product.name %></h3>
-              <p><strong>カテゴリ:</strong> <%= product.category %></p>
-              <p><strong>説明:</strong> <%= truncate(product.description, length: 100) %></p>
-              <p><strong>価格:</strong> ¥<%= number_with_precision(product.price, precision: 2) %></p>
-              <p><strong>在庫:</strong> <%= product.stock %> 件</p>
+        <div style="background: white; padding: 20px; border-radius: 8px;">
+          <h2>検索結果</h2>
+          <% if @results.any? %>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+              <% @results.each do |product| %>
+                <div style="border: 1px solid #ddd; padding: 15px; border-radius: 4px; background: #fafafa;">
+                  <h3 style="margin-top: 0;"><%= product.name %></h3>
+                  <p><strong>カテゴリ:</strong> <%= product.category %></p>
+                  <p><strong>説明:</strong> <%= truncate(product.description, length: 100) %></p>
+                  <p><strong>価格:</strong> ¥<%= number_with_precision(product.price, precision: 2) %></p>
+                  <p><strong>在庫:</strong> <%= product.stock %> 件</p>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <div style="padding: 20px; background: #fff3cd; border-radius: 4px; color: #856404;">
+              検索条件に該当する商品がありません
             </div>
           <% end %>
         </div>
       <% else %>
-        <div style="padding: 20px; background: #fff3cd; border-radius: 4px; color: #856404;">
-          検索条件に該当する商品がありません
+        <div style="background: #e7f3ff; padding: 20px; border-radius: 8px; color: #004085;">
+          <h3>ℹ️ 使い方</h3>
+          <ul>
+            <li><strong>キーワード検索:</strong> 商品名や説明から完全一致・部分一致で検索します</li>
+            <li><strong>ベクトル検索:</strong> テキストの意味を理解して、類似した意味を持つ商品を検索します（例: "革靴" で "レザーシューズ" がヒット）</li>
+            <li><strong>ハイブリッド検索:</strong> 両方の方式を組み合わせた検索です</li>
+            <li><strong>サイドバー:</strong> カテゴリーをクリックしてフィルタリングできます</li>
+          </ul>
         </div>
       <% end %>
-    </div>
-  <% else %>
-    <div style="background: #e7f3ff; padding: 20px; border-radius: 8px; color: #004085;">
-      <h3>ℹ️ 使い方</h3>
-      <ul>
-        <li><strong>キーワード検索:</strong> 商品名や説明から完全一致・部分一致で検索します</li>
-        <li><strong>ベクトル検索:</strong> テキストの意味を理解して、類似した意味を持つ商品を検索します（例: "革靴" で "レザーシューズ" がヒット）</li>
-        <li><strong>ハイブリッド検索:</strong> 両方の方式を組み合わせた検索です</li>
-      </ul>
-    </div>
-  <% end %>
+    </main>
+  </div>
 </div>
