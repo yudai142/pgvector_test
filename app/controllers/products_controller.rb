@@ -7,7 +7,7 @@ class ProductsController < ApplicationController
     @categories = Product.distinct.pluck(:category).sort
     @selected_category = params[:category]
 
-    if @query.present?
+    if @query.present? || @selected_category.present?
       case @search_mode
       when "vector"
         @results = vector_search.to_a
