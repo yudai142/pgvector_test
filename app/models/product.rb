@@ -14,15 +14,16 @@ class Product < ApplicationRecord
     results
   end
 
-  def self.vector_search(query, limit = 10)
+  def self.vector_search(query, limit = 10, category = nil)
     embedding = EmbeddingService.generate(query)
     embedding_str = "[#{embedding.join(',')}]"
 
-    # pgvector の <=> 演算子でコサイン距離ソート
-    where.not(embedding: nil)
+    results = where.not(embedding: nil)
       .select(Arel.sql("products.*, embedding <=> '#{embedding_str}'::vector AS distance"))
       .order(Arel.sql("embedding <=> '#{embedding_str}'::vector"))
-      .limit(limit)
+
+    results = results.where(category: category) if category.present?
+    results.limit(limit)
   end
 
   private

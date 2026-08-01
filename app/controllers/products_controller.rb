@@ -38,9 +38,7 @@ class ProductsController < ApplicationController
   end
 
   def vector_search
-    results = Product.vector_search(@query, 10)
-    results = results.where(category: @selected_category) if @selected_category.present?
-    results
+    Product.vector_search(@query, 10, @selected_category)
   end
 
   def hybrid_search
