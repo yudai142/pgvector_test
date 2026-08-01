@@ -5,8 +5,10 @@ set -e
 if [ ! -f "config/database.yml" ]; then
   echo "Initializing Rails application..."
   rails new . --database=postgresql --skip-test --force --skip-bundle
-  bundle install
 fi
+
+# Install gems
+bundle install
 
 # Wait for PostgreSQL to be ready
 until pg_isready -h db -U postgres; do
