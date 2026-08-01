@@ -72,12 +72,17 @@
         <% end %>
       </div>
 
-      <% if @query.present? %>
+      <% if @query.present? || @selected_category.present? %>
         <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #28a745;">
           <h2>📊 検索結果情報</h2>
           <p><strong>検索モード:</strong> <%= @query_info[:mode] %></p>
           <p><strong>検出件数:</strong> <%= @query_info[:count] %> 件</p>
-          <p><strong>検索クエリ:</strong> "<%= @query %>"</p>
+          <% if @query.present? %>
+            <p><strong>検索クエリ:</strong> "<%= @query %>"</p>
+          <% end %>
+          <% if @selected_category.present? %>
+            <p><strong>カテゴリフィルタ:</strong> <%= @selected_category %></p>
+          <% end %>
         </div>
 
         <div style="background: white; padding: 20px; border-radius: 8px;">
