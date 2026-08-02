@@ -20,6 +20,7 @@ class Product < ApplicationRecord
 
     results = where.not(embedding: nil)
       .select(Arel.sql("products.*, embedding <=> '#{embedding_str}'::vector AS distance"))
+      .where(Arel.sql("(embedding <=> '#{embedding_str}'::vector) < 1.0"))
       .order(Arel.sql("embedding <=> '#{embedding_str}'::vector"))
 
     results = results.where(category: category) if category.present?

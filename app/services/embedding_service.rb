@@ -28,30 +28,31 @@ class EmbeddingService
     # 意味的な関連性を持つダミー埋め込み生成
     embedding = Array.new(EMBEDDING_DIMENSIONS, 0.0)
 
-    # キーワードマッピング：意味的に関連したキーワードは同じ次元で大きな値を持つ
+    # カテゴリー別・より厳密なキーワードマッピング
     keyword_mappings = {
-      # 靴・シューズ関連
-      /靴|シューズ|シューズ|ローファー|ブーツ|スニーカー/ => (0..50).to_a,
-      # 衣類全般
-      /ジーンズ|パンツ|シャツ|Tシャツ|コート|ウール/ => (50..100).to_a,
-      # 電子機器
-      /スマート|フォン|タブレット|パソコン|イヤホン|ウォッチ/ => (100..150).to_a,
-      # キッチン用品
-      /フライパン|包丁|調理|ミキサー|コーヒー|料理/ => (150..200).to_a,
+      # 靴・フットウェア関連（強い関連性）
+      /靴|シューズ|ブーツ|ローファー|スニーカー|レザーシューズ/ => (0..100).to_a,
+      # 衣料品全般
+      /ジーンズ|パンツ|シャツ|Tシャツ|コート|ウール|衣料|衣類|服/ => (100..200).to_a,
+      # スマートデバイス（電子機器）
+      /スマート|フォン|タブレット|パソコン|イヤホン|ウォッチ/ => (200..300).to_a,
+      # キッチン用品・調理器具
+      /フライパン|包丁|調理|ミキサー|コーヒー|調理器具/ => (300..400).to_a,
       # インテリア・家具
-      /ラグ|クッション|ランプ|テーブル|家具|部屋/ => (200..250).to_a,
-      # スポーツ・レジャー
-      /ヨガ|ダンベル|テント|バック|トレーニング|登山/ => (250..300).to_a,
-      # 素材・質感
-      /レザー|本革|ウール|綿|セラミック|ステンレス/ => (300..350).to_a,
-      # 機能性
-      /高性能|耐久|快適|軽量|高級|便利/ => (350..400).to_a,
+      /ラグ|クッション|ランプ|テーブル|スタンディング/ => (400..500).to_a,
+      # スポーツ・フィットネス
+      /ヨガ|ダンベル|テント|バックパック|トレーニング|登山/ => (500..600).to_a,
     }
 
     # テキストに含まれるキーワードに対応する次元で値を設定
+    # より強い値を設定して、カテゴリー間の区別を明確にする
+    matched_dimensions = Set.new
     keyword_mappings.each do |pattern, dimensions|
       if text.match?(pattern)
-        dimensions.each { |dim| embedding[dim] = 0.8 + rand(-0.2..0.2) }
+        dimensions.each do |dim|
+          embedding[dim] = 0.9  # より高い値で強い関連性を示す
+          matched_dimensions.add(dim)
+        end
       end
     end
 
@@ -59,8 +60,13 @@ class EmbeddingService
     seed = text.hash.abs % (2**31)
     prng = Random.new(seed)
 
-    # すべての次元にわずかなノイズを追加
-    embedding.map! { |val| val + prng.rand(-0.1..0.1) }
+    # マッチした次元のみにノイズを追加（0.05以下の小さいノイズ）
+    matched_dimensions.each { |dim| embedding[dim] += prng.rand(-0.05..0.05) }
+
+    # マッチしなかった次元には非常に小さい値を設定（ノイズのみ）
+    (0...EMBEDDING_DIMENSIONS).each do |i|
+      embedding[i] += prng.rand(-0.02..0.02) unless matched_dimensions.include?(i)
+    end
 
     # ベクトルを正規化（コサイン類似度の計算用）
     norm = Math.sqrt(embedding.sum { |v| v * v })
