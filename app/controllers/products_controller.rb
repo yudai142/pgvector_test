@@ -49,6 +49,7 @@ class ProductsController < ApplicationController
     vector_results = vector_search.pluck(:id)
 
     combined_ids = (keyword_results + vector_results).uniq
-    Product.where(id: combined_ids).order_by_ids(combined_ids)
+    results = Product.where(id: combined_ids).to_a
+    results.sort_by { |product| combined_ids.index(product.id) }
   end
 end
