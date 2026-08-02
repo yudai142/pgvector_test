@@ -99,8 +99,10 @@
           <div id="results-container" class="list-view" style="display: flex; flex-direction: column; gap: 10px;">
             <% @results.each do |product| %>
               <div class="product-card" style="border: 1px solid #ddd; padding: 15px; border-radius: 4px; background: #fafafa;">
-                <div style="flex: 1;">
-                  <h3 style="margin: 0 0 8px 0;"><%= product.name %></h3>
+                <h3 class="product-name" style="margin: 0;">
+                  <%= product.name %>
+                </h3>
+                <div class="product-details">
                   <p style="margin: 4px 0;"><strong>カテゴリ:</strong> <%= product.category %></p>
                   <p style="margin: 4px 0;"><strong>説明:</strong> <%= truncate(product.description, length: 100) %></p>
                   <p style="margin: 4px 0;"><strong>価格:</strong> ¥<%= number_with_precision(product.price, precision: 2) %></p>
@@ -129,14 +131,26 @@
           gap: 10px !important;
         }
 
-        #results-container.list-view .product-card {
+        #results-container.card-view .product-card {
           display: flex !important;
           flex-direction: column !important;
         }
 
-        #results-container.card-view .product-card {
-          display: flex !important;
-          flex-direction: column !important;
+        #results-container.list-view .product-details {
+          display: none;
+        }
+
+        #results-container.card-view .product-details {
+          display: block !important;
+          margin-top: 8px;
+        }
+
+        #results-container.list-view .product-name {
+          margin: 0 !important;
+        }
+
+        #results-container.card-view .product-name {
+          margin: 0 0 8px 0 !important;
         }
       </style>
 
